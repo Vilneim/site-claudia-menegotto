@@ -32,16 +32,28 @@
     }
 
     /* ── Galeria tradicional: distribuição 7 + 8 + 7 centralizada no desktop ── */
+    .galeria-section {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
     .galeria {
       display: grid;
       grid-template-columns: repeat(16, minmax(0, 1fr));
       gap: 1.75rem 1.15rem;
       align-items: start;
+      justify-content: center;
+      justify-items: center;
       width: 100%;
+      max-width: 100%;
+      margin-inline: auto;
+      box-sizing: border-box;
     }
 
     .galeria button {
       all: unset;
+      box-sizing: border-box;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -82,6 +94,7 @@
       background: none;
       overflow: hidden;
       border-radius: 0;
+      box-sizing: border-box;
     }
 
     .galeria .g-foto img {
@@ -91,6 +104,7 @@
       height: auto;
       object-fit: contain;
       display: block;
+      margin: 0 auto;
       transition: transform .4s var(--ease-out);
     }
 
@@ -144,22 +158,60 @@
       }
     }
 
-    /* Celulares: 2 por linha */
+    /* Celulares: 2 por linha perfeitamente centralizadas com margens laterais simétricas */
     @media (max-width: 580px) {
+      .galeria-section {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
       .galeria {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.25rem .85rem;
+        justify-content: center;
+        justify-items: center;
+        width: 100%;
+        margin-inline: auto;
+      }
+      .galeria button {
+        width: 100%;
+        max-width: 100%;
+        justify-self: center;
+      }
+      .galeria .g-foto {
+        margin-inline: auto;
       }
     }
 
     /* ── Janela ampliada (alinhada à identidade editorial da Sala Virtual) ── */
     dialog#lb {
       margin: auto;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overflow-anchor: none;
+      scroll-behavior: auto;
+      max-height: 92dvh;
+    }
+
+    .lb {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .lb-foto {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .lb-foto img {
+      margin: 0 auto;
+      object-fit: contain;
     }
 
     .lb-info {
       gap: 1.1rem;
       overflow-wrap: break-word;
+      box-sizing: border-box;
     }
 
     .lb-frase {
@@ -189,12 +241,15 @@
       font-size: .85rem;
     }
 
+    /* Botão de fechar sticky sem float (evita deslocamento lateral do grid .lb) */
     .lb-fechar {
       position: sticky;
       top: .75rem;
-      float: right;
-      margin: .75rem .75rem 0 0;
-      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: .75rem .75rem -3.25rem auto;
+      z-index: 10;
       width: 2.5rem;
       height: 2.5rem;
       border-radius: 50%;
@@ -215,9 +270,43 @@
     }
 
     @media (max-width: 900px) {
+      dialog#lb {
+        width: calc(100vw - 1rem);
+        max-width: calc(100vw - 1rem);
+        max-height: 92dvh;
+      }
+
+      .lb {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+      }
+
+      /* Área escura ocupa 100% da largura interna; padding-top reserva espaço livre para o botão × */
+      .lb-foto {
+        width: 100%;
+        min-height: auto;
+        padding: 3.75rem 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .lb-foto img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 62dvh;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+
       .lb-info {
+        width: 100%;
+        padding: 1.5rem 1.25rem;
         gap: 1rem;
       }
+
       .lb-reflexao {
         font-size: 0.94rem;
         line-height: 1.68;
@@ -339,8 +428,8 @@
     <div class="footer-marca">Cláudia Menegotto</div>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="/artista.html">A Artista</a>
-      <a href="/obras/o-que-os-fios-revelam/">Arcanos</a>
-      <a href="/obras/jornada-de-aurora/">Aurora</a>
+      <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
+      <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
       <a href="/contato.html">Contato</a>
     </nav>
     <p class="footer-copy">
@@ -351,15 +440,31 @@
   <script type="module">
     import { ARCANOS, urlMiniatura, urlGrande } from './sala-virtual/arcanos-data.js';
 
-    const lista  = document.getElementById('galeria-lista');
-    const dlg    = document.getElementById('lb');
-    const lbFoto = document.getElementById('lb-foto');
-    const lbNum  = document.getElementById('lb-numero');
-    const lbNome = document.getElementById('lb-nome');
-    const lbFras = document.getElementById('lb-frase');
-    const lbRefl = document.getElementById('lb-reflexao');
-    const lbPerg = document.getElementById('lb-pergunta');
+    const lista    = document.getElementById('galeria-lista');
+    const dlg      = document.getElementById('lb');
+    const lbFoto   = document.getElementById('lb-foto');
+    const lbNum    = document.getElementById('lb-numero');
+    const lbNome   = document.getElementById('lb-nome');
+    const lbFras   = document.getElementById('lb-frase');
+    const lbRefl   = document.getElementById('lb-reflexao');
+    const lbPerg   = document.getElementById('lb-pergunta');
+    const lbFechar = document.getElementById('lb-fechar');
     let atual = 0;
+
+    /* ── Reinicia a rolagem interna do <dialog id="lb"> sem afetar a página principal ── */
+    function resetarRolagemModal() {
+      if (typeof dlg.scrollTo === 'function') {
+        dlg.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      dlg.scrollTop = 0;
+    }
+
+    function agendarResetRolagem() {
+      resetarRolagemModal();
+      requestAnimationFrame(() => {
+        resetarRolagemModal();
+      });
+    }
 
     /* ── Monta a galeria a partir da fonte única de dados ── */
     ARCANOS.forEach((a, i) => {
@@ -418,11 +523,14 @@
       lbFras.textContent = a.frase;
       lbRefl.textContent = a.reflexao;
       lbPerg.textContent = a.pergunta;
+
+      agendarResetRolagem();
     }
 
     function abrir(i) {
       preencher(i);
       if (!dlg.open) dlg.showModal();
+      agendarResetRolagem();
     }
 
     function ir(delta) {
@@ -431,7 +539,7 @@
 
     document.getElementById('lb-ant').addEventListener('click', () => ir(-1));
     document.getElementById('lb-prox').addEventListener('click', () => ir(1));
-    document.getElementById('lb-fechar').addEventListener('click', () => dlg.close());
+    lbFechar.addEventListener('click', () => dlg.close());
 
     // Fecha ao clicar fora da janela
     dlg.addEventListener('click', (e) => {

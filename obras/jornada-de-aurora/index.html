@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A Jornada de Aurora — Cláudia Menegotto</title>
-  <meta name="description" content="A Jornada de Aurora, romance de estreia de Cláudia Menegotto. Uma história de descoberta, coragem e transformação.">
+  <meta name="description" content="A Jornada de Aurora, de Cláudia Menegotto, reúne contos inspirados em experiências reais e reflexões sobre espiritualidade, autoconhecimento e autenticidade.">
+  <meta property="og:title" content="A Jornada de Aurora | Cláudia Menegotto">
+  <meta property="og:description" content="Contos inspirados em experiências reais que convidam a viver com mais consciência, autenticidade e sabedoria.">
+  <meta property="og:image" content="https://arte.claudiamenegotto.com.br/img/og.jpg">
+  <meta property="og:type" content="book">
   <link rel="icon" href="/img/favicon.png">
   <link rel="stylesheet" href="/css/style.css">
   <style>
@@ -20,8 +24,12 @@
     .capa-livro {
       position: sticky;
       top: 7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .capa-livro-img {
+      width: 100%;
       aspect-ratio: 2/3;
       overflow: hidden;
       background: var(--gold-pale);
@@ -37,17 +45,21 @@
     .capa-livro-badges {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: .5rem;
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
+      width: 100%;
     }
     .badge {
-      font: .72rem/1 var(--sans);
+      font: .72rem/1.3 var(--sans);
       letter-spacing: .1em;
       text-transform: uppercase;
       color: var(--gold);
       border: 1px solid var(--gold-pale);
-      padding: .3rem .7rem;
+      padding: .34rem .75rem;
       border-radius: 100px;
+      text-align: center;
+      max-width: 100%;
     }
 
     /* ── Texto sinopse ── */
@@ -63,6 +75,22 @@
       line-height: 1.85;
       margin-bottom: 1rem;
       max-width: 56ch;
+    }
+
+    /* ── Ficha técnica ── */
+    .ficha-tecnica {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .85rem 2rem;
+      font: .9rem/1.7 var(--sans);
+      color: var(--text-soft);
+      margin-bottom: 1.5rem;
+    }
+    .ficha-tecnica strong {
+      color: var(--text);
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
     }
 
     /* ── Trecho do livro ── */
@@ -115,7 +143,7 @@
     }
     .onde-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 1.25rem;
       margin-top: 2rem;
     }
@@ -162,13 +190,27 @@
       border-top: 1px solid var(--line);
     }
 
+    @media (max-width: 900px) {
+      .livro-capa {
+        margin-inline: auto;
+      }
+    }
     @media (max-width: 860px) {
       .sinopse-section { grid-template-columns: 1fr; }
-      .capa-livro { position: static; display: flex; gap: 1.5rem; align-items: flex-start; }
-      .capa-livro-img { max-width: 160px; flex-shrink: 0; }
+      .capa-livro {
+        position: static;
+        max-width: 280px;
+        width: 100%;
+        margin-inline: auto;
+      }
+      .capa-livro-img {
+        max-width: 220px;
+      }
     }
-    @media (max-width: 480px) {
-      .capa-livro { flex-direction: column; }
+    @media (max-width: 520px) {
+      .ficha-tecnica {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -199,7 +241,7 @@
       <div class="livro-capa revelar">
         <img
           src="/img/aurora-capa.webp"
-          alt="Capa do livro A Jornada de Aurora"
+          alt="Capa do livro A Jornada de Aurora, de Cláudia Menegotto."
           loading="lazy"
           onerror="this.closest('.livro-capa').style.background='var(--gold-pale)'; this.remove()">
       </div>
@@ -207,8 +249,7 @@
         <p class="eyebrow revelar">Literatura</p>
         <h1 class="revelar delay-1">A Jornada<br>de Aurora</h1>
         <p class="lead revelar delay-2">
-          Uma história de descoberta, coragem e transformação
-          que ecoa os grandes arquétipos universais.
+          Contos inspirados em experiências reais que convidam a viver com mais consciência, autenticidade e sabedoria.
         </p>
         <div class="revelar delay-3">
           <a href="#onde-encontrar" class="btn btn-primary">
@@ -225,14 +266,14 @@
         <div class="capa-livro-img">
           <img
             src="/img/aurora-capa.webp"
-            alt="Capa do livro A Jornada de Aurora"
+            alt="Capa do livro A Jornada de Aurora, de Cláudia Menegotto."
             loading="lazy"
             onerror="this.closest('.capa-livro-img').style.background='var(--gold-pale)'; this.remove()">
         </div>
         <div class="capa-livro-badges">
-          <span class="badge">Romance</span>
-          <span class="badge">Publicado</span>
-          <span class="badge">Ficção</span>
+          <span class="badge">Contos</span>
+          <span class="badge">Inspirados em fatos reais</span>
+          <span class="badge">Espiritualidade</span>
         </div>
       </div>
 
@@ -240,29 +281,28 @@
 
         <h2 class="revelar">Sinopse</h2>
         <p class="revelar delay-1">
-          Aurora é uma jovem que vive entre o peso das expectativas alheias e
-          o chamado silencioso de algo que ela ainda não sabe nomear. Quando
-          sua vida quotidiana se rompe de maneira inesperada, ela é lançada
-          numa jornada que a levará para dentro de si mesma — e para além
-          de tudo que conhecia.
+          Aurora é uma mulher de cabelos prateados que carrega consigo a sabedoria adquirida ao longo da vida. Em sua casa, no coração de uma floresta, vive entre livros, ervas, memórias e histórias. A chegada de um misterioso pássaro azul lhe revela uma missão: compartilhar suas histórias com aqueles que precisam ouvi-las.
         </p>
         <p class="revelar delay-2">
-          No caminho, ela encontra personagens que são ao mesmo tempo humanos
-          e arquetípicos: a sábia anciã, o trickster, o guardião do limiar.
-          Cada encontro é um espelho; cada escolha, uma iniciação.
+          Ao percorrer novos caminhos, Aurora encontra pessoas com diferentes inquietações e dilemas. Cada encontro dá origem a uma narrativa que convida à reflexão sobre o amor, o perdão, a fé, a intuição, a espiritualidade e o autoconhecimento.
         </p>
         <p class="revelar delay-3">
-          <em>A Jornada de Aurora</em> é uma narrativa de transformação
-          enraizada na mitologia universal e na paisagem afetiva do sul do
-          Brasil — um romance que se lê como história e ressoa como sonho.
+          Em <em>A Jornada de Aurora</em>, Cláudia Menegotto transforma experiências vividas em contos que revelam os aprendizados presentes tanto nos momentos de alegria quanto nos desafios e nas dores da existência.
+        </p>
+        <p class="revelar delay-4">
+          Sem pretender oferecer respostas prontas, a obra convida o leitor a reconhecer o valor de suas próprias experiências, a viver com autenticidade e a compreender que cada pessoa possui uma verdade e um caminho únicos.
         </p>
 
         <h2 class="revelar">Sobre o livro</h2>
-        <div class="revelar delay-1" style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem 2rem; font:.9rem/1.7 var(--sans); color:var(--text-soft); margin-bottom:1.5rem">
-          <div><strong style="color:var(--text); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase">Autora</strong><br>Cláudia Menegotto</div>
-          <div><strong style="color:var(--text); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase">Gênero</strong><br>Romance · Ficção literária</div>
-          <div><strong style="color:var(--text); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase">Idioma</strong><br>Português</div>
-          <div><strong style="color:var(--text); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase">Status</strong><br>Publicado</div>
+        <div class="ficha-tecnica revelar delay-1">
+          <div><strong>Autora</strong><br>Cláudia Menegotto</div>
+          <div><strong>Gênero</strong><br>Contos</div>
+          <div><strong>Temática</strong><br>Espiritualidade e autoconhecimento</div>
+          <div><strong>Publicação</strong><br>2025</div>
+          <div><strong>Edição</strong><br>Edição da autora</div>
+          <div><strong>Idioma</strong><br>Português</div>
+          <div><strong>ISBN</strong><br>978-65-01-43873-3</div>
+          <div><strong>Ilustração</strong><br>Rosana Rodrigues de Oliveira</div>
         </div>
 
         <div class="revelar delay-2">
@@ -279,11 +319,9 @@
       <div class="trecho-inner revelar">
         <p class="trecho-label">Trecho</p>
         <p class="trecho-texto">
-          "Ela não sabia o nome daquele lugar, mas reconheceu a sensação —
-          era o mesmo limiar que havia cruzado em sonhos, dezenas de vezes,
-          sem nunca ousar dar o passo seguinte. Desta vez, deu."
+          “Há histórias que chegam como sonhos, outras como intuições. Todas pedem apenas uma coisa: que sejam ouvidas com o coração.”
         </p>
-        <p class="trecho-fonte">— A Jornada de Aurora, Cláudia Menegotto</p>
+        <p class="trecho-fonte">— Aurora, por Cláudia Menegotto</p>
       </div>
     </section>
 
@@ -297,14 +335,19 @@
       <div class="onde-grid">
         <div class="onde-card revelar delay-1">
           <div class="onde-card-icon">📦</div>
-          <h4>Amazon</h4>
-          <p>Versão e-book disponíveis para todo o Brasil.</p>
-          <a href="#" target="https://www.amazon.com.br/Jornada-Aurora-Cl%C3%A1udia-Menegotto-ebook/dp/B0FF2WG23J/ref=sr_1_3?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2HEIQ3GQFZ6YY&dib=eyJ2IjoiMSJ9.pc_s1j6KAtzaDlXh3i1nu-lPf1oOI9Y5hBmwOhVgDXWOEzIG5gyB5fDOj6PnZ2BAbxi8pC32vOd6uqoo8LojDH2TkePtUKnbiOF_IQoqBbO94UVm8yKZ58zO2HP2Y_4LSsIZNlOVzeQnB_mplF1FHsPhpRgab9_mGPmqQenF-xa6N0ZHiZyOqe9hJuPdVGw7dtIKYaE_nKhm61hmEwwUfw9w4bq2rXkOybX2K6r4AYE.MZE-5sO7yaTYk4WbabNjZqIbLuHMXWJtvLUrKu9njFo&dib_tag=se&keywords=a+jornada+de+aurora&qid=1795047746&s=books&sprefix=a+jornada+de+aurora%2Cstripbooks%2C310&sr=1-3" rel="noopener">Comprar na Amazon →</a>
+          <h4>Amazon Kindle</h4>
+          <p>Disponível em formato e-book para leitura em dispositivos Kindle e no aplicativo Kindle.</p>
+          <a href="https://www.amazon.com.br/dp/B0FF2WG23J"
+             target="_blank"
+             rel="noopener noreferrer">
+            Comprar na Amazon →
+          </a>
         </div>
         <div class="onde-card revelar delay-2">
           <div class="onde-card-icon">✉️</div>
-          <h4>Diretamente com a autora</h4>
-          <p>Adquira com dedicatória personalizada entrando em contato.</p>
+          <h4>Edição impressa</h4>
+          <p>Adquira diretamente da autora um exemplar com dedicatória personalizada.
+            Consulte a disponibilidade.</p>
           <a href="/contato.html">Falar com a autora →</a>
         </div>
       </div>
@@ -317,18 +360,18 @@
         Veja também
       </h2>
       <div class="obras-grid" style="margin-top:2rem">
-        <a class="obra-card revelar delay-2" href="/obras/jornada-dos-arcanos/">
+        <a class="obra-card revelar delay-2" href="/obras/o-que-os-fios-revelam/">
           <div class="obra-card-img">
             <img
               src="/img/arcanos-destaque.webp"
-              alt="Os 22 bordados da Jornada dos Arcanos"
+              alt="Os 22 bordados de O Que os Fios Revelam"
               loading="lazy"
               onerror="this.closest('.obra-card-img').style.background='var(--gold-pale)'; this.remove()">
           </div>
           <div class="obra-card-body">
             <p class="obra-card-tag">Bordado · Exposição</p>
-            <h3 class="obra-card-title">A Jornada dos Arcanos</h3>
-            <p class="obra-card-desc">22 Arcanos Maiores interpretados em bordado à mão.</p>
+            <h3 class="obra-card-title">O Que os Fios Revelam</h3>
+            <p class="obra-card-desc">Conheça os 22 Arcanos Maiores reinterpretados por meio do bordado, em uma coleção que convida à contemplação e à descoberta.</p>
             <span class="obra-card-link">Visitar a exposição <span>→</span></span>
           </div>
         </a>
@@ -342,8 +385,8 @@
     <div class="footer-marca">Cláudia Menegotto</div>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="/artista.html">A Artista</a>
-      <a href="/obras/jornada-dos-arcanos/">Arcanos</a>
-      <a href="/obras/jornada-de-aurora/">Aurora</a>
+      <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
+      <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
       <a href="/contato.html">Contato</a>
     </nav>
     <p class="footer-copy">
