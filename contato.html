@@ -4,10 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contato — Cláudia Menegotto</title>
-  <meta name="description" content="Entre em contato com Cláudia Menegotto para convites, exposições, publicações e parcerias.">
-  <link rel="icon" href="/img/favicon.png">
+  <meta name="description" content="Entre em contato com Cláudia Menegotto para aquisição de livros, convites, exposições, publicações e parcerias.">
+  <link rel="icon" type="image/x-icon"
+      href="/img/favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48"
+      href="/img/favicon.png">
+  <link rel="icon" type="image/svg+xml"
+      href="/img/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180"
+      href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/style.css">
   <style>
+    /* ── Alinhamento de âncora considerando o cabeçalho fixo ── */
+    #form-contato,
+    .form-wrap {
+      scroll-margin-top: 7rem;
+    }
+
     /* ── Status do formulário ── */
     .form-status {
       display: none;
@@ -99,8 +112,8 @@
         <p class="eyebrow revelar">Contato</p>
         <h1 class="revelar delay-1">Vamos<br>conversar?</h1>
         <p class="lead revelar delay-2">
-          Para convites de exposições, palestras, publicações,
-          workshops ou qualquer parceria criativa.
+          Para aquisição de livros, convites para exposições, palestras,
+          publicações, workshops ou outras possibilidades de parceria criativa.
         </p>
 
         <div class="contato-links revelar delay-3">
@@ -129,6 +142,7 @@
             Áreas de interesse
           </p>
           <div class="tags">
+            <span class="tag">Aquisição de livros</span>
             <span class="tag">Exposições</span>
             <span class="tag">Publicações</span>
             <span class="tag">Workshops</span>
@@ -175,7 +189,7 @@
               id="assunto"
               name="subject"
               required
-              placeholder="Ex: Convite para exposição">
+              placeholder="Ex: Aquisição de livro ou convite para exposição">
           </div>
 
           <div class="form-group">
@@ -250,6 +264,29 @@
 
   <script src="/js/main.js"></script>
   <script>
+    // ── Pré-preenchimento opcional via parâmetro de URL (?interesse=aurora) ──
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('interesse') === 'aurora') {
+      const campoAssunto  = document.getElementById('assunto');
+      const campoMensagem = document.getElementById('mensagem');
+
+      if (campoAssunto) {
+        campoAssunto.value = 'Aquisição do livro — A Jornada de Aurora';
+      }
+      if (campoMensagem) {
+        campoMensagem.value = 'Olá, Cláudia! Gostaria de adquirir um exemplar impresso do livro A Jornada de Aurora. Poderia me informar a disponibilidade, o valor e as opções de envio?';
+      }
+
+      if (window.location.hash === '#form-contato') {
+        const alvoForm = document.querySelector('.form-wrap') || document.getElementById('form-contato');
+        if (alvoForm) {
+          requestAnimationFrame(() => {
+            alvoForm.scrollIntoView({ behavior: 'auto', block: 'start' });
+          });
+        }
+      }
+    }
+
     // ── Submissão assíncrona do formulário via Formspree ──
     const form      = document.getElementById('form-contato');
     const formStatus = document.getElementById('form-status');
