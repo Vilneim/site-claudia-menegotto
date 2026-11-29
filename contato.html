@@ -143,15 +143,15 @@
       <div class="form-wrap revelar delay-2">
         <h2>Enviar mensagem</h2>
 
-        <!-- Troque /f/SEU-CODIGO pelo código gerado em formspree.io -->
-        <form id="form-contato" action="https://formspree.io/f/SEU-CODIGO" method="POST" novalidate>
+        <!-- Integração com Formspree -->
+        <form id="form-contato" action="https://formspree.io/f/mqpqodvw" method="POST">
 
           <div class="form-group">
             <label for="nome">Nome</label>
             <input
               type="text"
               id="nome"
-              name="nome"
+              name="name"
               autocomplete="name"
               required
               placeholder="Seu nome completo">
@@ -173,7 +173,7 @@
             <input
               type="text"
               id="assunto"
-              name="assunto"
+              name="subject"
               required
               placeholder="Ex: Convite para exposição">
           </div>
@@ -182,15 +182,15 @@
             <label for="mensagem">Mensagem</label>
             <textarea
               id="mensagem"
-              name="mensagem"
+              name="message"
               rows="6"
               required
               placeholder="Descreva sua proposta ou dúvida..."></textarea>
           </div>
 
           <p class="form-privacidade">
-            Os dados enviados são usados apenas para responder sua mensagem,
-            em conformidade com a LGPD.
+            Os dados informados neste formulário são processados pelo Formspree
+            para encaminhamento e resposta à sua mensagem.
           </p>
 
           <button class="btn btn-primary" type="submit" id="btn-enviar" style="width:100%; justify-content:center">
@@ -239,8 +239,8 @@
     <div class="footer-marca">Cláudia Menegotto</div>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="/artista.html">A Artista</a>
-      <a href="/obras/o-que-os-fios-revelam/">Arcanos</a>
-      <a href="/obras/jornada-de-aurora/">Aurora</a>
+      <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
+      <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
       <a href="/contato.html">Contato</a>
     </nav>
     <p class="footer-copy">
@@ -252,19 +252,20 @@
   <script>
     // ── Submissão assíncrona do formulário via Formspree ──
     const form      = document.getElementById('form-contato');
-    const status    = document.getElementById('form-status');
+    const formStatus = document.getElementById('form-status');
     const btnTexto  = document.getElementById('btn-texto');
     const btnEnviar = document.getElementById('btn-enviar');
 
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (btnEnviar.disabled || !form.reportValidity()) return;
 
         // Bloqueia duplo envio
         btnEnviar.disabled = true;
         btnTexto.textContent = 'Enviando…';
-        status.className = 'form-status';
-        status.textContent = '';
+        formStatus.className = 'form-status';
+        formStatus.textContent = '';
 
         try {
           const res = await fetch(form.action, {
@@ -274,20 +275,20 @@
           });
 
           if (res.ok) {
-            status.className = 'form-status sucesso';
-            status.textContent = 'Mensagem enviada! Responderemos em breve.';
+            formStatus.className = 'form-status sucesso';
+            formStatus.textContent = 'Mensagem enviada com sucesso! Obrigada pelo contato. Retornarei assim que possível.';
             form.reset();
           } else {
             const data = await res.json().catch(() => ({}));
             throw new Error(data.error || 'Erro desconhecido');
           }
         } catch (err) {
-          status.className = 'form-status erro';
-          status.textContent = `Não foi possível enviar. Tente pelo e-mail: claudiamenegotto@hotmail.com`;
+          formStatus.className = 'form-status erro';
+          formStatus.textContent = `Não foi possível enviar. Tente pelo e-mail: claudiamenegotto@hotmail.com`;
         } finally {
           btnEnviar.disabled = false;
           btnTexto.textContent = 'Enviar mensagem';
-          status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          formStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       });
     }

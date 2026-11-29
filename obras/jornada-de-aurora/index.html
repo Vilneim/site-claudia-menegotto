@@ -11,6 +11,7 @@
   <meta property="og:type" content="book">
   <link rel="icon" href="/img/favicon.png">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="./livro-interativo.css">
   <style>
     /* ── Destaque de sinopse ── */
     .sinopse-section {
@@ -238,7 +239,13 @@
 
     <!-- ── HERO ── -->
     <div class="livro-hero">
-      <div class="livro-capa revelar">
+      <div
+        class="livro-capa capa-interativa revelar"
+        role="button"
+        tabindex="0"
+        data-abrir-livro
+        aria-label="Abrir e folhear o livro A Jornada de Aurora"
+      >
         <img
           src="/img/aurora-capa.webp"
           alt="Capa do livro A Jornada de Aurora, de Cláudia Menegotto."
@@ -251,11 +258,17 @@
         <p class="lead revelar delay-2">
           Contos inspirados em experiências reais que convidam a viver com mais consciência, autenticidade e sabedoria.
         </p>
-        <div class="revelar delay-3">
+        <div class="livro-hero-acoes revelar delay-3">
           <a href="#onde-encontrar" class="btn btn-primary">
             Onde encontrar <span class="btn-icon">↓</span>
           </a>
+          <button type="button" class="btn btn-outline" data-abrir-livro>
+            Folhear o livro
+          </button>
         </div>
+        <p class="livro-convite-abrir revelar delay-3">
+          Abra o livro. Uma história espera por você.
+        </p>
       </div>
     </div>
 
@@ -263,7 +276,13 @@
     <div class="sinopse-section">
 
       <div class="capa-livro revelar-esq">
-        <div class="capa-livro-img">
+        <div
+          class="capa-livro-img capa-interativa"
+          role="button"
+          tabindex="0"
+          data-abrir-livro
+          aria-label="Abrir e folhear o livro A Jornada de Aurora"
+        >
           <img
             src="/img/aurora-capa.webp"
             alt="Capa do livro A Jornada de Aurora, de Cláudia Menegotto."
@@ -396,5 +415,7 @@
   </footer>
 
   <script src="/js/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" defer></script>
+  <script src="./livro-interativo.js" defer></script>
 </body>
 </html>

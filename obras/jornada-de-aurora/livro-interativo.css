@@ -1,0 +1,602 @@
+/* =====================================================
+   A JORNADA DE AURORA — Livro Interativo (isolado)
+   Estilos do acionamento, palco 3D, StPageFlip e leitor ampliado
+   ===================================================== */
+
+/* ── Acionadores na página do livro ── */
+.livro-hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .85rem;
+}
+
+.livro-convite-abrir {
+  margin-top: .85rem;
+  font-style: italic;
+  font-size: .95rem;
+  color: var(--text-soft);
+}
+
+.capa-interativa {
+  cursor: pointer;
+  position: relative;
+  transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+}
+
+.capa-interativa:hover {
+  transform: translateY(-4px);
+}
+
+.capa-interativa:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+
+/* ── Overlay principal do Livro Interativo ── */
+.aurora-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 16, 12, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    background .55s var(--ease-out),
+    backdrop-filter .55s var(--ease-out),
+    opacity .45s var(--ease-out),
+    visibility .45s;
+  overflow: hidden;
+  user-select: none;
+}
+
+.aurora-overlay.aberto {
+  background: rgba(20, 16, 12, .88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ── Barra superior discreta ── */
+.aurora-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem clamp(1rem, 3vw, 2rem);
+  color: var(--bg);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+  pointer-events: none;
+}
+
+.aurora-overlay.controles-visiveis .aurora-topbar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.aurora-titulo-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+}
+
+.aurora-eyebrow {
+  font: .68rem/1 var(--sans);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.aurora-historia-titulo {
+  font: 400 clamp(1rem, 2.2vw, 1.25rem)/1.2 var(--serif);
+  color: var(--bg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aurora-topbar-acoes {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.aurora-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font: .78rem/1 var(--sans);
+  letter-spacing: .06em;
+  padding: .56rem .88rem;
+  border: 1px solid rgba(232, 217, 184, .32);
+  border-radius: 2px;
+  background: rgba(28, 24, 19, .62);
+  color: var(--bg);
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, opacity .2s;
+}
+
+.aurora-btn:hover:not(:disabled) {
+  background: rgba(160, 120, 48, .28);
+  border-color: var(--gold-light);
+}
+
+.aurora-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.aurora-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.aurora-btn-som::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: .55;
+}
+
+.aurora-btn-som[aria-pressed="true"] {
+  border-color: var(--gold-light);
+  background: rgba(160, 120, 48, .22);
+}
+
+.aurora-btn-som[aria-pressed="true"]::before {
+  background: var(--gold-light);
+  opacity: 1;
+}
+
+/* ── Palco central ── */
+.aurora-palco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem clamp(.75rem, 3vw, 2.5rem) 5.2rem;
+  perspective: 2200px;
+}
+
+/* =====================================================
+   FASE 1: LIVRO 3D FECHADO -> LOMBADA -> ABERTURA CAPA
+   Proporção A5 (2:3), lombada 10mm (~7% da largura)
+   ===================================================== */
+.aurora-livro-3d-wrap {
+  position: relative;
+  width: var(--book-w, 260px);
+  height: var(--book-h, 390px);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition: opacity .4s var(--ease-out);
+}
+
+.aurora-livro-3d-wrap.oculto {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.aurora-livro-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.05s cubic-bezier(.25, .8, .25, 1);
+  transform: rotateY(0deg) rotateX(0deg);
+}
+
+/* Pequena rotação 3D revelando a lombada */
+.aurora-livro-3d.mostrar-lombada {
+  transform: rotateY(32deg) rotateX(4deg);
+}
+
+/* Retorna frontalmente para abrir a capa */
+.aurora-livro-3d.preparar-abertura {
+  transform: translateX(50%) rotateY(0deg) rotateX(0deg);
+}
+
+/* Sombra física sob o livro */
+.aurora-livro-3d::after {
+  content: '';
+  position: absolute;
+  inset: 6% -6% -8% -6%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55) 0%, transparent 72%);
+  transform: translateZ(-26px);
+  pointer-events: none;
+}
+
+/* Contracapa (fundo do livro) */
+.livro3d-contracapa {
+  position: absolute;
+  inset: 0;
+  background: #2b241c url('/img/aurora/contracapa.webp') center/cover no-repeat;
+  border-radius: 2px 3px 3px 2px;
+  transform: translateZ(calc(var(--book-d, 18px) * -0.5));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .45);
+}
+
+/* Lombada (10 mm proporcional) */
+.livro3d-lombada {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--book-d, 18px);
+  height: 100%;
+  background: #3a2e22 url('/img/aurora/lombada.webp') center/100% 100% no-repeat;
+  transform-origin: left center;
+  transform: translateZ(calc(var(--book-d, 18px) * 0.5)) rotateY(-90deg);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, .25);
+}
+
+/* Bloco de páginas (corte lateral direito) */
+.livro3d-corte {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: calc(var(--book-d, 18px) - 2px);
+  height: calc(100% - 4px);
+  background: repeating-linear-gradient(
+    to right,
+    #f3ede1 0px,
+    #f3ede1 1.5px,
+    #ddd3c0 2px,
+    #efe8da 3px
+  );
+  transform-origin: right center;
+  transform: translateZ(calc(var(--book-d, 18px) * 0.5 - 1px)) rotateY(90deg);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .18);
+}
+
+/* Folha de rosto revelada sob a capa */
+.livro3d-miolo-frente {
+  position: absolute;
+  inset: 2px 2px 2px 0;
+  background: #faf6ee;
+  transform: translateZ(calc(var(--book-d, 18px) * 0.5 - 1px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 12px 0 22px -10px rgba(0, 0, 0, .22);
+}
+
+.livro3d-miolo-frente img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Capa frontal flexível (gira ao abrir) */
+.livro3d-capa-pivot {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--book-d, 18px) * 0.5)) rotateY(0deg);
+  transition: transform 1.15s cubic-bezier(.32, .08, .24, 1);
+}
+
+.aurora-livro-3d.capa-aberta .livro3d-capa-pivot {
+  transform: translateZ(calc(var(--book-d, 18px) * 0.5)) rotateY(-176deg);
+}
+
+.livro3d-capa-frente,
+.livro3d-capa-verso {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1px 3px 3px 1px;
+  overflow: hidden;
+}
+
+.livro3d-capa-frente {
+  background: #3b3024 url('/img/aurora/capa.webp') center/cover no-repeat;
+  box-shadow: inset 3px 0 6px rgba(255, 255, 255, .15), 2px 4px 18px rgba(0, 0, 0, .3);
+}
+
+.livro3d-capa-verso {
+  background: #f5efe3 url('/img/aurora/orelha-frontal.webp') center/contain no-repeat;
+  transform: rotateY(180deg);
+  box-shadow: inset -12px 0 22px -10px rgba(0, 0, 0, .22);
+}
+
+/* =====================================================
+   FASE 2: LIVRO ABERTO INTERATIVO (StPageFlip)
+   ===================================================== */
+.aurora-flip-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s var(--ease-out);
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, .5));
+}
+
+.aurora-flip-stage.visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.aurora-page {
+  background-color: #faf6ee;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 28px rgba(60, 42, 20, .06);
+}
+
+/* Sombra sutil junto à lombada central */
+.aurora-page.--left::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 26px;
+  background: linear-gradient(to left, rgba(28, 20, 12, .16), transparent);
+  pointer-events: none;
+}
+
+.aurora-page.--right::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 26px;
+  background: linear-gradient(to right, rgba(28, 20, 12, .16), transparent);
+  pointer-events: none;
+}
+
+.aurora-page-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.aurora-page-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.aurora-page-capa .aurora-page-inner img {
+  object-fit: cover;
+}
+
+/* Página neutra de papel */
+.aurora-page-neutra {
+  background:
+    radial-gradient(ellipse at center, #fcf9f3 0%, #f3ecdf 100%);
+}
+
+/* Página final contemplativa */
+.aurora-page-final .aurora-page-inner {
+  flex-direction: column;
+  padding: 2rem;
+  text-align: center;
+  gap: 1.1rem;
+  background: radial-gradient(ellipse at center, #fcf9f3 0%, #f2eadb 100%);
+}
+
+.aurora-final-ornamento {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--gold-light);
+  opacity: .75;
+}
+
+.aurora-final-frase {
+  font-style: italic;
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--text-soft);
+  max-width: 24ch;
+}
+
+/* ── Barra inferior de leitura ── */
+.aurora-bottombar {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(.75rem, 2.2vh, 1.35rem);
+  transform: translateX(-50%) translateY(10px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .55rem .85rem;
+  background: rgba(28, 24, 19, .78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(232, 217, 184, .22);
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s var(--ease-out), transform .4s var(--ease-out);
+  max-width: calc(100vw - 1.5rem);
+}
+
+.aurora-overlay.leitura-ativa .aurora-bottombar {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.aurora-progresso {
+  font: .78rem/1 var(--sans);
+  letter-spacing: .06em;
+  color: var(--gold-pale);
+  padding: 0 .45rem;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   LEITOR AMPLIADO (MODO ZOOM ESTILO PDF)
+   Uma página por vez, rolagem vertical livre desde o topo
+   ===================================================== */
+.aurora-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(16, 13, 10, .96);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility .25s;
+}
+
+.aurora-zoom.aberto {
+  opacity: 1;
+  visibility: visible;
+}
+
+.aurora-zoom-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  padding: .75rem clamp(.85rem, 3vw, 1.75rem);
+  background: rgba(24, 20, 16, .95);
+  border-bottom: 1px solid rgba(232, 217, 184, .18);
+  z-index: 10;
+}
+
+.aurora-zoom-info {
+  font: .8rem/1.2 var(--sans);
+  letter-spacing: .06em;
+  color: var(--gold-pale);
+}
+
+.aurora-zoom-controles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.aurora-zoom-nivel {
+  min-width: 3.2rem;
+  text-align: center;
+  font: .78rem/1 var(--sans);
+  color: var(--bg);
+}
+
+.aurora-zoom-sep {
+  width: 1px;
+  height: 1.25rem;
+  background: rgba(232, 217, 184, .22);
+  margin: 0 .25rem;
+}
+
+/* Área rolável: display block evita corte do topo ao centralizar */
+.aurora-zoom-viewport {
+  flex: 1 1 auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.5rem clamp(.75rem, 3vw, 2rem) 2.5rem;
+  text-align: center;
+}
+
+.aurora-zoom-pagina {
+  display: inline-block;
+  margin: 0 auto;
+  background: #faf6ee;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.aurora-zoom-pagina img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+/* ── Responsivo (Celulares) ── */
+@media (max-width: 760px) {
+  .aurora-topbar {
+    padding: .7rem .85rem;
+  }
+
+  .aurora-btn {
+    padding: .5rem .68rem;
+    font-size: .74rem;
+  }
+
+  .aurora-palco {
+    padding: 4.2rem .65rem 4.8rem;
+  }
+
+  .aurora-livro-3d.preparar-abertura {
+    transform: translateX(0) rotateY(0deg) rotateX(0deg);
+  }
+
+  .aurora-bottombar {
+    gap: .4rem;
+    padding: .45rem .6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .aurora-progresso {
+    font-size: .72rem;
+    padding: 0 .25rem;
+  }
+
+  .aurora-zoom-topbar {
+    padding: .65rem .75rem;
+    gap: .5rem;
+  }
+
+  .aurora-zoom-sep {
+    display: none;
+  }
+
+  .aurora-zoom-viewport {
+    padding: 1rem .65rem 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-overlay,
+  .aurora-topbar,
+  .aurora-bottombar,
+  .aurora-livro-3d,
+  .livro3d-capa-pivot,
+  .aurora-flip-stage {
+    transition-duration: .01ms !important;
+  }
+}
