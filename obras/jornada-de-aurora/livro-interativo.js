@@ -71,6 +71,7 @@
   // Referências do leitor ampliado (modo PDF)
   let zoomModal = null;
   let zoomViewport = null;
+  let zoomCanvas = null;
   let zoomPaginaBox = null;
   let zoomInfoEl = null;
   let zoomNivelEl = null;
@@ -99,6 +100,7 @@
   /* ── Gerenciador de Som (folhear-pagina.mp3) ── */
   let somAtivo = lerPreferenciaSom();
   let ultimoSomMs = 0;
+  let suprimirSomAteMs = 0;
   const audioFolhear = new Audio(CONFIG.audioUrl);
   audioFolhear.preload = 'auto';
   audioFolhear.volume = CONFIG.volumePadrao;
@@ -121,9 +123,15 @@
     } catch {}
   }
 
+  function suprimirSomTemporariamente(duracaoMs = 350) {
+    suprimirSomAteMs = Math.max(suprimirSomAteMs, performance.now() + duracaoMs);
+    pararSom();
+  }
+
   function tocarSomFolhear() {
     if (!somAtivo || !audioDisponivel) return;
     const agora = performance.now();
+    if (agora < suprimirSomAteMs) return;
     if (agora - ultimoSomMs < CONFIG.intervaloMinSomMs) return;
     ultimoSomMs = agora;
 
@@ -199,6 +207,25 @@
     const d = Math.max(12, Math.round(w * 0.068));
 
     return { w, h, d, mobile };
+  }
+
+  /* ── Resolve o elemento visual da capa como origem da animação FLIP ── */
+  function obterElementoReferenciaCapa(elementoOrigem) {
+    if (elementoOrigem && elementoOrigem.classList && elementoOrigem.classList.contains('capa-interativa')) {
+      return elementoOrigem;
+    }
+
+    const capas = Array.from(document.querySelectorAll('.capa-interativa'));
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+
+    // Prefere a capa atualmente visível na janela
+    const capaVisivel = capas.find((capa) => {
+      const r = capa.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+    });
+
+    return capaVisivel || null;
   }
 
   /* ── Criação do DOM do Overlay e do Leitor Ampliado (uma única vez) ── */
@@ -281,7 +308,9 @@
         </div>
       </div>
       <div class="aurora-zoom-viewport" id="aurora-zoom-viewport">
-        <div class="aurora-zoom-pagina" id="aurora-zoom-pagina"></div>
+        <div class="aurora-zoom-canvas" id="aurora-zoom-canvas">
+          <div class="aurora-zoom-pagina" id="aurora-zoom-pagina"></div>
+        </div>
       </div>
     `;
     document.body.appendChild(zoomModal);
@@ -299,6 +328,7 @@
     btnFechar     = document.getElementById('aurora-btn-fechar');
 
     zoomViewport  = document.getElementById('aurora-zoom-viewport');
+    zoomCanvas    = document.getElementById('aurora-zoom-canvas');
     zoomPaginaBox = document.getElementById('aurora-zoom-pagina');
     zoomInfoEl    = document.getElementById('aurora-zoom-info');
     zoomNivelEl   = document.getElementById('aurora-zoom-nivel');
@@ -333,7 +363,13 @@
     zoomBtnProx.addEventListener('click', () => navegarZoom(1));
 
     zoomViewport.addEventListener('click', (e) => {
-      if (e.target === zoomViewport) fecharZoom();
+      if (e.target === zoomViewport || e.target === zoomCanvas) fecharZoom();
+    });
+
+    window.addEventListener('resize', () => {
+      if (zoomModal && zoomModal.classList.contains('aberto')) {
+        aplicarLarguraZoomAtual(false);
+      }
     });
 
     document.addEventListener('keydown', aoPressionarTecla);
@@ -408,7 +444,7 @@
     return div;
   }
 
-  /* ── Ciclo de vida seguro do StPageFlip (corrige tela preta na 2ª abertura) ── */
+  /* ── Ciclo de vida seguro do StPageFlip ── */
   function destruirPageFlip() {
     if (pageFlip) {
       try {
@@ -416,7 +452,6 @@
       } catch {}
       pageFlip = null;
     }
-    // pageFlip.destroy() remove o elemento raiz do DOM; limpamos flipStage e descartamos a referência antiga
     flipContainer = null;
     if (flipStage) {
       flipStage.innerHTML = '';
@@ -426,7 +461,6 @@
   function inicializarPageFlip(dims) {
     destruirPageFlip();
 
-    // Cria sempre um novo container conectado ao DOM dentro de flipStage
     flipContainer = document.createElement('div');
     flipContainer.id = 'aurora-flip-container';
     flipStage.appendChild(flipContainer);
@@ -549,12 +583,48 @@
 
   /* =====================================================
      LEITOR AMPLIADO (MODO ZOOM ESTILO PDF)
-     Uma página por vez, 100%..200%, navegação sincronizada
+     Uma página por vez, 100%..200%, rolagem integral sem corte
      ===================================================== */
   function calcularLarguraBaseZoom() {
     const margem = window.innerWidth <= 760 ? 22 : 64;
     const disponivel = Math.max(260, window.innerWidth - margem);
     return Math.min(CONFIG.larguraBaseZoomDesktop, disponivel);
+  }
+
+  function aplicarLarguraZoomAtual(preservarPosicaoRelativa) {
+    const percentual = CONFIG.niveisZoom[zoomIndiceNivel];
+    const larguraFinal = Math.round(calcularLarguraBaseZoom() * (percentual / 100));
+
+    let relCenterX = 0.5;
+    let relTopY = 0;
+    if (preservarPosicaoRelativa && zoomViewport.scrollWidth > 0 && zoomViewport.scrollHeight > 0) {
+      relCenterX = (zoomViewport.scrollLeft + zoomViewport.clientWidth / 2) / zoomViewport.scrollWidth;
+      relTopY = zoomViewport.scrollTop / zoomViewport.scrollHeight;
+    }
+
+    zoomPaginaBox.style.width = `${larguraFinal}px`;
+    zoomNivelEl.textContent = `${percentual}%`;
+    zoomBtnMenos.disabled = zoomIndiceNivel === 0;
+    zoomBtnMais.disabled = zoomIndiceNivel === CONFIG.niveisZoom.length - 1;
+
+    if (preservarPosicaoRelativa) {
+      const novoScrollLeft = Math.max(
+        0,
+        Math.min(
+          zoomViewport.scrollWidth - zoomViewport.clientWidth,
+          relCenterX * zoomViewport.scrollWidth - zoomViewport.clientWidth / 2
+        )
+      );
+      const novoScrollTop = Math.max(
+        0,
+        Math.min(
+          zoomViewport.scrollHeight - zoomViewport.clientHeight,
+          relTopY * zoomViewport.scrollHeight
+        )
+      );
+      zoomViewport.scrollLeft = novoScrollLeft;
+      zoomViewport.scrollTop = novoScrollTop;
+    }
   }
 
   function renderizarPaginaZoom() {
@@ -563,10 +633,6 @@
     const pagina = paginasHistoria[zoomIndicePagina];
     if (!pagina) return;
 
-    const percentual = CONFIG.niveisZoom[zoomIndiceNivel];
-    const larguraFinal = Math.round(calcularLarguraBaseZoom() * (percentual / 100));
-
-    zoomPaginaBox.style.width = `${larguraFinal}px`;
     zoomPaginaBox.innerHTML = '';
 
     const img = document.createElement('img');
@@ -575,29 +641,21 @@
     zoomPaginaBox.appendChild(img);
 
     zoomInfoEl.textContent = `${historiaAtual.titulo} · p. ${pagina.num} (${zoomIndicePagina + 1} de ${paginasHistoria.length})`;
-    zoomNivelEl.textContent = `${percentual}%`;
-
-    zoomBtnMenos.disabled = zoomIndiceNivel === 0;
-    zoomBtnMais.disabled = zoomIndiceNivel === CONFIG.niveisZoom.length - 1;
     zoomBtnAnt.disabled = zoomIndicePagina === 0;
     zoomBtnProx.disabled = zoomIndicePagina === paginasHistoria.length - 1;
 
-    // Garante leitura sempre a partir do topo da página
+    aplicarLarguraZoomAtual(false);
+
+    // Garante leitura sempre a partir do topo e com rolagem horizontal válida
     zoomViewport.scrollTop = 0;
-    zoomViewport.scrollLeft = 0;
+    zoomViewport.scrollLeft = Math.max(0, Math.round((zoomViewport.scrollWidth - zoomViewport.clientWidth) / 2));
   }
 
   function alterarNivelZoom(delta) {
     const novo = Math.max(0, Math.min(CONFIG.niveisZoom.length - 1, zoomIndiceNivel + delta));
     if (novo === zoomIndiceNivel) return;
     zoomIndiceNivel = novo;
-
-    const percentual = CONFIG.niveisZoom[zoomIndiceNivel];
-    const larguraFinal = Math.round(calcularLarguraBaseZoom() * (percentual / 100));
-    zoomPaginaBox.style.width = `${larguraFinal}px`;
-    zoomNivelEl.textContent = `${percentual}%`;
-    zoomBtnMenos.disabled = zoomIndiceNivel === 0;
-    zoomBtnMais.disabled = zoomIndiceNivel === CONFIG.niveisZoom.length - 1;
+    aplicarLarguraZoomAtual(true);
   }
 
   function navegarZoom(delta) {
@@ -606,14 +664,13 @@
     const novo = Math.max(0, Math.min(total - 1, zoomIndicePagina + delta));
     if (novo === zoomIndicePagina) return;
     zoomIndicePagina = novo;
-    tocarSomFolhear();
     renderizarPaginaZoom();
   }
 
   function abrirZoom() {
     if (emAnimacaoAbertura || !historiaAtual) return;
+    pararSom();
 
-    // Identifica a página da história correspondente à posição atual no livro
     const idxLivro = obterIndiceAtual();
     const mobile = window.innerWidth <= 760;
     const candidatos = mobile ? [idxLivro] : [idxLivro, idxLivro + 1];
@@ -631,7 +688,7 @@
     }
 
     zoomIndicePagina = indiceEncontrado;
-    zoomIndiceNivel = 0; // Inicia em 100% (780px no desktop ou largura útil no celular)
+    zoomIndiceNivel = 0;
     renderizarPaginaZoom();
 
     zoomModal.classList.add('aberto');
@@ -642,11 +699,11 @@
     if (!zoomModal || !zoomModal.classList.contains('aberto')) return;
     zoomModal.classList.remove('aberto');
 
-    // Sincroniza o livro interativo para a página que estava sendo lida no zoom
     const alvoLivro = indiceInicioHistoria + zoomIndicePagina;
     if (pageFlip) {
       const mobile = window.innerWidth <= 760;
       const paginaDestino = mobile ? alvoLivro : (alvoLivro % 2 === 0 ? alvoLivro - 1 : alvoLivro);
+      suprimirSomTemporariamente(350);
       try {
         pageFlip.turnToPage(Math.max(1, paginaDestino));
       } catch {}
@@ -664,7 +721,6 @@
     if (aberto) return;
     garantirEstruturaDOM();
 
-    // Cancela qualquer temporizador residual de fechamento anterior
     cancelarAnimacoesPendentes();
 
     aberto = true;
@@ -687,7 +743,6 @@
     flipStage.classList.remove('visivel');
     overlay.classList.remove('controles-visiveis', 'leitura-ativa');
 
-    // Cria container novo e nova instância válida do StPageFlip
     const usouStPageFlip = inicializarPageFlip(dims);
 
     if (prefersReducedMotion) {
@@ -695,6 +750,7 @@
       livro3DWrap.classList.add('oculto');
       flipStage.classList.add('visivel');
       if (pageFlip) {
+        suprimirSomTemporariamente(350);
         pageFlip.turnToPage(dims.mobile ? indiceInicioHistoria : indiceInicioHistoria - 1);
       }
       emAnimacaoAbertura = false;
@@ -704,20 +760,26 @@
       return;
     }
 
-    // Etapa 1 & 2: FLIP — desloca visualmente o livro da capa clicada até o centro
-    const rectOrigem = elementoOrigem ? elementoOrigem.getBoundingClientRect() : null;
+    // Etapa 1 & 2: FLIP — usa a capa como referência (nunca as dimensões do botão)
+    const refCapa = obterElementoReferenciaCapa(elementoOrigem);
+    const rectOrigem = refCapa ? refCapa.getBoundingClientRect() : null;
+
     overlay.classList.add('aberto');
 
-    if (rectOrigem && rectOrigem.width > 0) {
-      const centroTelaX = window.innerWidth / 2;
-      const centroTelaY = window.innerHeight / 2;
+    // Mede a posição final exata do livro 3D centralizado no palco
+    livro3DWrap.style.transition = 'none';
+    livro3DWrap.style.transform = 'none';
+    const rectDestino = livro3DWrap.getBoundingClientRect();
+
+    if (rectOrigem && rectOrigem.width > 0 && rectDestino.width > 0) {
       const origemX = rectOrigem.left + rectOrigem.width / 2;
       const origemY = rectOrigem.top + rectOrigem.height / 2;
-      const dx = origemX - centroTelaX;
-      const dy = origemY - centroTelaY;
-      const escala = Math.max(0.45, Math.min(1, rectOrigem.width / dims.w));
+      const destinoX = rectDestino.left + rectDestino.width / 2;
+      const destinoY = rectDestino.top + rectDestino.height / 2;
+      const dx = origemX - destinoX;
+      const dy = origemY - destinoY;
+      const escala = Math.max(0.55, Math.min(1, rectOrigem.width / dims.w));
 
-      livro3DWrap.style.transition = 'none';
       livro3DWrap.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${escala})`;
       livro3DWrap.getBoundingClientRect();
 
@@ -726,7 +788,14 @@
         livro3DWrap.style.transform = 'translate3d(0, 0, 0) scale(1)';
       });
     } else {
-      livro3DWrap.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      // Sem capa visível na janela: entrada suave já centralizada
+      livro3DWrap.style.transform = 'translate3d(0, 12px, 0) scale(0.92)';
+      livro3DWrap.getBoundingClientRect();
+
+      requestAnimationFrame(() => {
+        livro3DWrap.style.transition = `transform ${CONFIG.tempoDeslocarMs}ms cubic-bezier(.22, .61, .36, 1), opacity .4s`;
+        livro3DWrap.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      });
     }
 
     // Etapa 3 & 4: Revela a lombada com leve rotação 3D
@@ -789,7 +858,6 @@
     if (!aberto) return;
     emAnimacaoAbertura = false;
     overlay.classList.add('leitura-ativa');
-    // Registra no sessionStorage somente após a história estar efetivamente exibida
     registrarHistoriaApresentada(historiaAtual.id);
     atualizarProgresso();
     btnFechar.focus();
@@ -807,7 +875,6 @@
     overlay.classList.remove('aberto', 'controles-visiveis', 'leitura-ativa');
     document.body.style.overflow = '';
 
-    // Temporizador rastreado e cancelável caso o visitante reabra rapidamente
     timeoutFechamento = setTimeout(() => {
       timeoutFechamento = null;
       if (!aberto) destruirPageFlip();

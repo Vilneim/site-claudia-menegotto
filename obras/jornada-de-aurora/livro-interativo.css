@@ -169,26 +169,32 @@
   opacity: 1;
 }
 
-/* ── Palco central ── */
+/* ── Palco central com camadas sobrepostas independentes ── */
 .aurora-palco {
   position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 4.5rem clamp(.75rem, 3vw, 2.5rem) 5.2rem;
   perspective: 2200px;
+  overflow: hidden;
 }
 
 /* =====================================================
    FASE 1: LIVRO 3D FECHADO -> LOMBADA -> ABERTURA CAPA
+   Camada independente (grid-area: 1 / 1), sem compressão flex
    Proporção A5 (2:3), lombada 10mm (~7% da largura)
    ===================================================== */
 .aurora-livro-3d-wrap {
+  grid-area: 1 / 1;
   position: relative;
+  z-index: 2;
   width: var(--book-w, 260px);
   height: var(--book-h, 390px);
+  min-width: var(--book-w, 260px);
+  min-height: var(--book-h, 390px);
+  flex: 0 0 auto;
   transform-style: preserve-3d;
   will-change: transform, opacity;
   transition: opacity .4s var(--ease-out);
@@ -197,7 +203,7 @@
 .aurora-livro-3d-wrap.oculto {
   opacity: 0;
   pointer-events: none;
-  position: absolute;
+  z-index: 0;
 }
 
 .aurora-livro-3d {
@@ -214,7 +220,7 @@
   transform: rotateY(32deg) rotateX(4deg);
 }
 
-/* Retorna frontalmente para abrir a capa */
+/* Retorna frontalmente para abrir a capa (desktop: desloca para centralizar página dupla) */
 .aurora-livro-3d.preparar-abertura {
   transform: translateX(50%) rotateY(0deg) rotateX(0deg);
 }
@@ -328,9 +334,12 @@
 
 /* =====================================================
    FASE 2: LIVRO ABERTO INTERATIVO (StPageFlip)
+   Camada independente (grid-area: 1 / 1), sobreposta ao palco
    ===================================================== */
 .aurora-flip-stage {
+  grid-area: 1 / 1;
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -343,6 +352,7 @@
 .aurora-flip-stage.visivel {
   opacity: 1;
   pointer-events: auto;
+  z-index: 3;
 }
 
 .aurora-page {
@@ -460,7 +470,7 @@
 
 /* =====================================================
    LEITOR AMPLIADO (MODO ZOOM ESTILO PDF)
-   Uma página por vez, rolagem vertical livre desde o topo
+   Uma página por vez, rolagem vertical e horizontal integral
    ===================================================== */
 .aurora-zoom {
   position: fixed;
@@ -519,18 +529,26 @@
   margin: 0 .25rem;
 }
 
-/* Área rolável: display block evita corte do topo ao centralizar */
+/* Container rolável: canvas interno com width: max-content garante acesso total
+   a todas as bordas (esquerda, direita, topo e base) inclusive em 200% */
 .aurora-zoom-viewport {
   flex: 1 1 auto;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.aurora-zoom-canvas {
+  min-width: 100%;
+  width: max-content;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   padding: 1.5rem clamp(.75rem, 3vw, 2rem) 2.5rem;
-  text-align: center;
+  box-sizing: border-box;
 }
 
 .aurora-zoom-pagina {
-  display: inline-block;
-  margin: 0 auto;
+  flex: 0 0 auto;
   background: #faf6ee;
   box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
   border-radius: 2px;
@@ -560,6 +578,10 @@
     padding: 4.2rem .65rem 4.8rem;
   }
 
+  .aurora-livro-3d.mostrar-lombada {
+    transform: rotateY(24deg) rotateX(3deg);
+  }
+
   .aurora-livro-3d.preparar-abertura {
     transform: translateX(0) rotateY(0deg) rotateX(0deg);
   }
@@ -585,7 +607,7 @@
     display: none;
   }
 
-  .aurora-zoom-viewport {
+  .aurora-zoom-canvas {
     padding: 1rem .65rem 2rem;
   }
 }
