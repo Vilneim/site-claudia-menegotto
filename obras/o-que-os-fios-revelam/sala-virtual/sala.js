@@ -136,12 +136,36 @@ const EIXO_Y = new THREE.Vector3(0, 1, 0);
 
 /* =====================================================
    GERENCIADOR DE ÁUDIO INDEPENDENTE (Música + Efeitos)
-   Inicia sempre desativado; funciona sem erros se faltar arquivo
+   Inicia habilitado por padrão na sessão, respeitando
+   políticas de autoplay dos navegadores e sessionStorage
    ===================================================== */
 function criarGerenciadorAudio() {
-  let efeitosAtivos = false;
-  let musicaAtiva = false;
+  function lerPreferenciaSessao(chave, padrao = true) {
+    try {
+      const valor = sessionStorage.getItem(chave);
+      if (valor === 'silenciado') return false;
+      if (valor === 'ativo') return true;
+      return padrao;
+    } catch {
+      return padrao;
+    }
+  }
+
+  function salvarPreferenciaSessao(chave, ativo) {
+    try {
+      sessionStorage.setItem(chave, ativo ? 'ativo' : 'silenciado');
+    } catch {
+      // Ignora caso sessionStorage esteja indisponível
+    }
+  }
+
+  let efeitosAtivos = lerPreferenciaSessao(AUDIO_CONFIG.chaveSessaoEfeitos, true);
+  let musicaAtiva = lerPreferenciaSessao(AUDIO_CONFIG.chaveSessaoMusica, true);
+  let musicaReproduzindo = false;
+  let musicaPendenteAutoplay = false;
   let musicaPausadaPorAba = false;
+  let tentativaPlayMusicaEmAndamento = false;
+  let listenersAutoplayAtivos = false;
   let ultimoCliqueMs = 0;
 
   let fadeMovRaf = null;
@@ -168,6 +192,10 @@ function criarGerenciadorAudio() {
   audioMusica.addEventListener('error', () => {
     musicaDisponivel = false;
     musicaAtiva = false;
+    musicaReproduzindo = false;
+    musicaPendenteAutoplay = false;
+    tentativaPlayMusicaEmAndamento = false;
+    removerListenersAutoplay();
     atualizarBotoesAudio();
   });
 
@@ -222,28 +250,105 @@ function criarGerenciadorAudio() {
     }
   }
 
+  function aoPrimeiraInteracao(evento) {
+    // Se o visitante clicou no próprio botão Música, deixa o handler do botão decidir
+    if (evento.target && evento.target.closest && evento.target.closest('#btn-musica')) {
+      return;
+    }
+    if (!musicaAtiva || !musicaDisponivel || musicaReproduzindo) {
+      removerListenersAutoplay();
+      return;
+    }
+    iniciarMusica();
+  }
+
+  function registrarListenersAutoplay() {
+    if (listenersAutoplayAtivos) return;
+    listenersAutoplayAtivos = true;
+    document.addEventListener('pointerup', aoPrimeiraInteracao, { passive: true });
+    document.addEventListener('click', aoPrimeiraInteracao, { passive: true });
+    document.addEventListener('keydown', aoPrimeiraInteracao, { passive: true });
+  }
+
+  function removerListenersAutoplay() {
+    if (!listenersAutoplayAtivos) return;
+    listenersAutoplayAtivos = false;
+    document.removeEventListener('pointerup', aoPrimeiraInteracao);
+    document.removeEventListener('click', aoPrimeiraInteracao);
+    document.removeEventListener('keydown', aoPrimeiraInteracao);
+  }
+
   function iniciarMusica() {
-    if (!musicaDisponivel || document.hidden) return;
+    if (!musicaAtiva || !musicaDisponivel || document.hidden) return;
+    if (tentativaPlayMusicaEmAndamento) return;
+
+    // Evita duplicidade caso já esteja tocando normalmente
+    if (!audioMusica.paused && musicaReproduzindo) {
+      removerListenersAutoplay();
+      if (audioMusica.volume < AUDIO_CONFIG.volumeMusica) {
+        animarVolume(audioMusica, AUDIO_CONFIG.volumeMusica, AUDIO_CONFIG.fadeInMusicaMs, 'mus');
+      }
+      return;
+    }
+
+    tentativaPlayMusicaEmAndamento = true;
+
     try {
       audioMusica.volume = 0;
       const p = audioMusica.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          if (musicaAtiva && !document.hidden) {
-            animarVolume(audioMusica, AUDIO_CONFIG.volumeMusica, AUDIO_CONFIG.fadeInMusicaMs, 'mus');
+          tentativaPlayMusicaEmAndamento = false;
+          if (!musicaAtiva || document.hidden) {
+            audioMusica.pause();
+            audioMusica.volume = 0;
+            musicaReproduzindo = false;
+            return;
           }
-        }).catch(() => {
-          musicaAtiva = false;
-          atualizarBotoesAudio();
+          musicaReproduzindo = true;
+          musicaPendenteAutoplay = false;
+          removerListenersAutoplay();
+          animarVolume(audioMusica, AUDIO_CONFIG.volumeMusica, AUDIO_CONFIG.fadeInMusicaMs, 'mus');
+        }).catch((erro) => {
+          tentativaPlayMusicaEmAndamento = false;
+          musicaReproduzindo = false;
+
+          // Diferencia erro real de carregamento/mídia de bloqueio de autoplay
+          const erroDeMidia = Boolean(audioMusica.error) || (erro && erro.name === 'NotSupportedError');
+          if (erroDeMidia) {
+            musicaDisponivel = false;
+            musicaAtiva = false;
+            musicaPendenteAutoplay = false;
+            removerListenersAutoplay();
+            atualizarBotoesAudio();
+            return;
+          }
+
+          // Bloqueio de autoplay: preserva preferência ativa e aguarda primeira interação real
+          if (musicaAtiva) {
+            musicaPendenteAutoplay = true;
+            registrarListenersAutoplay();
+          }
         });
+      } else {
+        tentativaPlayMusicaEmAndamento = false;
+        musicaReproduzindo = true;
+        musicaPendenteAutoplay = false;
+        removerListenersAutoplay();
+        animarVolume(audioMusica, AUDIO_CONFIG.volumeMusica, AUDIO_CONFIG.fadeInMusicaMs, 'mus');
       }
     } catch {
-      musicaAtiva = false;
-      atualizarBotoesAudio();
+      tentativaPlayMusicaEmAndamento = false;
+      musicaReproduzindo = false;
+      if (musicaAtiva && musicaDisponivel) {
+        musicaPendenteAutoplay = true;
+        registrarListenersAutoplay();
+      }
     }
   }
 
   function pararMusica(imediato = false) {
+    musicaReproduzindo = false;
     if (audioMusica.paused && audioMusica.volume === 0) return;
     if (imediato) {
       if (fadeMusRaf !== null) {
@@ -335,22 +440,36 @@ function criarGerenciadorAudio() {
   }
 
   function retomarAposAbaVisivel() {
-    if (musicaAtiva && musicaPausadaPorAba) {
+    if (musicaAtiva && (musicaPausadaPorAba || musicaPendenteAutoplay)) {
       musicaPausadaPorAba = false;
       iniciarMusica();
     }
   }
 
-  // Inicia sempre desativado até autorização voluntária do visitante
+  function iniciarExperienciaComAudio() {
+    atualizarBotoesAudio();
+    if (musicaAtiva && musicaDisponivel) {
+      iniciarMusica();
+    }
+  }
+
+  function desativarParaFallback() {
+    efeitosAtivos = false;
+    musicaAtiva = false;
+    musicaPendenteAutoplay = false;
+    musicaPausadaPorAba = false;
+    removerListenersAutoplay();
+    pararMovimento(true);
+    pararMusica(true);
+  }
+
   atualizarBotoesAudio();
 
   if (btnEfeitos) {
     btnEfeitos.addEventListener('click', () => {
       efeitosAtivos = !efeitosAtivos;
       atualizarBotoesAudio();
-      try {
-        sessionStorage.setItem(AUDIO_CONFIG.chaveSessaoEfeitos, efeitosAtivos ? 'ativo' : 'silenciado');
-      } catch {}
+      salvarPreferenciaSessao(AUDIO_CONFIG.chaveSessaoEfeitos, efeitosAtivos);
 
       if (efeitosAtivos) {
         if (cliqueDisponivel) audioClique.load();
@@ -368,13 +487,13 @@ function criarGerenciadorAudio() {
       musicaAtiva = !musicaAtiva;
       musicaPausadaPorAba = false;
       atualizarBotoesAudio();
-      try {
-        sessionStorage.setItem(AUDIO_CONFIG.chaveSessaoMusica, musicaAtiva ? 'ativo' : 'silenciado');
-      } catch {}
+      salvarPreferenciaSessao(AUDIO_CONFIG.chaveSessaoMusica, musicaAtiva);
 
       if (musicaAtiva) {
         iniciarMusica();
       } else {
+        musicaPendenteAutoplay = false;
+        removerListenersAutoplay();
         pararMusica(false);
       }
     });
@@ -385,7 +504,9 @@ function criarGerenciadorAudio() {
     iniciarMovimento,
     pararMovimento,
     suspenderPorAbaOculta,
-    retomarAposAbaVisivel
+    retomarAposAbaVisivel,
+    iniciarExperienciaComAudio,
+    desativarParaFallback
   };
 }
 
@@ -1515,6 +1636,8 @@ function iniciarCena3D() {
    ===================================================== */
 if (verificarWebGL()) {
   iniciarCena3D();
+  gerenciadorAudio.iniciarExperienciaComAudio();
 } else {
+  gerenciadorAudio.desativarParaFallback();
   ativarFallbackSemWebGL();
 }
