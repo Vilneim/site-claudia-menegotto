@@ -1082,7 +1082,14 @@ dialog::backdrop {
 }
 
 @media (max-width: 640px) {
-  .site-nav {
+
+  .site-header.scrolled {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg);
+  }
+
+    .site-nav {
     display: none;
     position: fixed;
     inset: 0;
@@ -1115,3 +1122,12 @@ dialog::backdrop {
     transform: none;
   }
 }
+
+ .bio-img-wrap {
+    padding: .75rem;
+    box-sizing: border-box;
+  }
+
+  .bio-img-wrap::before {
+    inset: 0;
+  }
