@@ -1081,7 +1081,7 @@ dialog::backdrop {
   .lb-info { border-left: none; border-top: 1px solid var(--line); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
 
   .site-header.scrolled {
     backdrop-filter: none;
@@ -1131,3 +1131,5 @@ dialog::backdrop {
   .bio-img-wrap::before {
     inset: 0;
   }
+.lenormand-cover { background: #e9dfca; padding: 1rem; }
+.lenormand-cover img { object-fit: contain; }
