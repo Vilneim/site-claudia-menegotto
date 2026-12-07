@@ -1152,3 +1152,29 @@ dialog::backdrop {
   .obras-menu { text-align: center; }
   .obras-submenu { position: static; min-width: 0; margin-top: .65rem; padding: .2rem 1rem; border: 0; border-left: 1px solid var(--gold); box-shadow: none; background: transparent; text-align: left; font-size: .95rem; }
 }
+
+/* Linha dourada uniforme nos links do submenu Obras */
+.site-nav .obras-submenu > a {
+  position: relative;
+}
+.site-nav .obras-submenu > a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: .35rem;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s var(--ease-out);
+  pointer-events: none;
+}
+.site-nav .obras-submenu > a:hover::after,
+.site-nav .obras-submenu > a:focus-visible::after,
+.site-nav .obras-submenu > a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav .obras-submenu > a::after { transition: none; }
+}
