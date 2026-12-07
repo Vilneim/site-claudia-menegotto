@@ -1133,3 +1133,22 @@ dialog::backdrop {
   }
 .lenormand-cover { background: #e9dfca; padding: 1rem; }
 .lenormand-cover img { object-fit: contain; }
+
+/* Menu Obras — navegação compartilhada */
+#obras { scroll-margin-top: 90px; }
+.obras-menu { position: relative; }
+.obras-toggle { display: inline-flex; align-items: center; gap: .5rem; background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: .02em; color: var(--text-soft); padding: .3rem 0; }
+.obras-toggle:hover, .obras-toggle.obra-atual, .obras-toggle[aria-expanded="true"] { color: var(--text); }
+.obras-toggle.obra-atual { box-shadow: 0 1px var(--gold); }
+.obras-chevron { width: .45em; height: .45em; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); margin-top: -.2em; }
+.obras-toggle[aria-expanded="true"] .obras-chevron { transform: rotate(225deg); margin-top: .2em; }
+.obras-submenu { position: absolute; top: calc(100% + .8rem); right: 0; min-width: 235px; padding: .65rem 1rem; background: var(--bg-card); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); }
+.obras-submenu[hidden] { display: none !important; }
+.obras-submenu a { display: block; padding: .8rem 0; line-height: 1.4; }
+.obras-submenu a + a { border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .site-nav { flex-wrap: nowrap; justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: 5rem 1.5rem 2rem; gap: 1.5rem; }
+  .site-nav > * { flex-shrink: 0; }
+  .obras-menu { text-align: center; }
+  .obras-submenu { position: static; min-width: 0; margin-top: .65rem; padding: .2rem 1rem; border: 0; border-left: 1px solid var(--gold); box-shadow: none; background: transparent; text-align: left; font-size: .95rem; }
+}

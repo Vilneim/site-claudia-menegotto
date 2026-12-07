@@ -32,34 +32,41 @@
   const siteNav   = document.getElementById('site-nav');
 
   if (navToggle && siteNav) {
-    navToggle.addEventListener('click', () => {
-      const aberto = siteNav.classList.toggle('aberto');
-      navToggle.classList.toggle('ativo', aberto);
-      navToggle.setAttribute('aria-expanded', String(aberto));
-      // Bloqueia scroll do body quando o menu está aberto
-      document.body.style.overflow = aberto ? 'hidden' : '';
+    const obras = siteNav.querySelector('.obras-menu');
+    const toggle = obras?.querySelector('.obras-toggle');
+    const submenu = obras?.querySelector('.obras-submenu');
+    const mobile = window.matchMedia('(max-width: 900px)');
+    function setObras(open) {
+      if (!toggle || !submenu) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      submenu.hidden = !open;
+    }
+    function setMobile(open) {
+      siteNav.classList.toggle('aberto', open);
+      navToggle.classList.toggle('ativo', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (!open) setObras(false);
+    }
+    navToggle.addEventListener('click', () => setMobile(!siteNav.classList.contains('aberto')));
+    toggle?.addEventListener('click', () => setObras(submenu.hidden));
+    siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMobile(false)));
+    document.addEventListener('click', e => {
+      if (obras && !obras.contains(e.target)) setObras(false);
     });
-
-    // Fecha ao clicar em qualquer link do menu
-    siteNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        siteNav.classList.remove('aberto');
-        navToggle.classList.remove('ativo');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      });
+    siteNav.addEventListener('focusout', e => {
+      if (!mobile.matches && obras?.contains(e.target) && !obras.contains(e.relatedTarget)) setObras(false);
     });
-
-    // Fecha ao pressionar Escape
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && siteNav.classList.contains('aberto')) {
-        siteNav.classList.remove('aberto');
-        navToggle.classList.remove('ativo');
-        navToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-        navToggle.focus();
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (submenu && !submenu.hidden) {
+        setObras(false); toggle.focus(); e.preventDefault();
+      } else if (siteNav.classList.contains('aberto')) {
+        setMobile(false); navToggle.focus(); e.preventDefault();
       }
     });
+    mobile.addEventListener('change', () => setMobile(false));
   }
 
   /* ── 4. Animações de entrada ── */

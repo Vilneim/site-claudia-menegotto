@@ -125,9 +125,14 @@
     <nav class="site-nav" id="site-nav" aria-label="Principal">
       <a href="/">Início</a>
       <a href="/artista.html" aria-current="page">A Artista</a>
-      <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
-      <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
-      <a href="/obras/lenormand-gaucho/">Lenormand Gaúcho</a>
+      <div class="obras-menu">
+        <button type="button" class="obras-toggle" aria-expanded="false" aria-controls="obras-submenu">Obras <span class="obras-chevron" aria-hidden="true"></span></button>
+        <div class="obras-submenu" id="obras-submenu" hidden>
+          <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
+          <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
+          <a href="/obras/lenormand-gaucho/">Lenormand Gaúcho</a>
+        </div>
+      </div>
       <a href="/contato.html">Contato</a>
     </nav>
   </header>
@@ -309,9 +314,7 @@
     <div class="footer-marca">Cláudia Menegotto</div>
     <nav class="footer-nav" aria-label="Rodapé">
       <a href="/artista.html">A Artista</a>
-      <a href="/obras/o-que-os-fios-revelam/">O Que os Fios Revelam</a>
-      <a href="/obras/jornada-de-aurora/">A Jornada de Aurora</a>
-      <a href="/obras/lenormand-gaucho/">Lenormand Gaúcho</a>
+      <a href="/#obras">Obras</a>
       <a href="/contato.html">Contato</a>
     </nav>
     <p class="footer-copy">
