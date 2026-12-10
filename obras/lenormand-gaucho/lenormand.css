@@ -22,3 +22,6 @@
 .lg-daily-deck button{flex:0 0 calc((100% - (var(--cols) - 1)*.5rem)/var(--cols));min-width:0}
 .lg-daily-deck.shuffling button{animation-duration:1.2s}
 @media(max-width:640px){.lg-daily-deck{--cols:6}}
+
+/* Contraste da síntese no diálogo da galeria. */
+#detalhe #sintese{color:#493c30}

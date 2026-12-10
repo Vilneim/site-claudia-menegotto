@@ -250,7 +250,7 @@ const CARTAS = [
       "provocação",
       "ciclo"
     ],
-    "sintese": "Quando algo se repete, vale perguntar por quê."
+    "sintese": "Quando algo se repete, talvez seja hora de compreender o que ainda precisa mudar."
   },
   {
     "numero": 12,
@@ -503,7 +503,7 @@ const CARTAS = [
       "mudança",
       "responsabilidade"
     ],
-    "sintese": "Escolher também é abrir mão de outra estrada."
+    "sintese": "Cada escolha abre um caminho e deixa outros para trás."
   },
   {
     "numero": 23,
@@ -756,7 +756,7 @@ const CARTAS = [
       "possibilidade",
       "confirmação"
     ],
-    "sintese": "Uma resposta pode abrir uma porta; cabe decidir se atravessá-la."
+    "sintese": "Uma resposta pode abrir uma porta; cabe a nós decidir se vamos atravessá-la."
   },
   {
     "numero": 34,
@@ -825,6 +825,6 @@ const CARTAS = [
       "persistência",
       "fardo"
     ],
-    "sintese": "Uma carga pode ser reconhecida sem se tornar identidade."
+    "sintese": "O peso que carregamos não define quem somos."
   }
 ];
